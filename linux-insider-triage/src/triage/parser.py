@@ -8,7 +8,7 @@ SYSLOG_RE = re.compile(
 )
 ISO_RE = re.compile(
     r"^(?P<ts>\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\s+"
-    r"(?P<host>\S+)\s+(?P<proc>[^:\s]+)(?:\[(?P<pid>\d+)\])?:\s+(?P<msg>.*)$"
+    r"(?P<host>\S+)\s+(?P<proc>[^:\s\[]+)(?:\[(?P<pid>\d+)\])?:\s+(?P<msg>.*)$"
 )
 USER_PATTERNS = [
     re.compile(r"\bfor (?:invalid user )?(?P<user>[a-zA-Z0-9_.-]+)\b"),

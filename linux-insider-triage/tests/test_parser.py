@@ -1,7 +1,7 @@
 from pathlib import Path
-from parser import parse_line
 from rules import run_rules
 from triage.cli import main
+from triage.parser import parse_file, parse_line
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,8 +26,6 @@ def test_insider_scenario_triggers_expected_rules():
 
 def test_routine_admin_has_no_high_findings():
     sample = ROOT / "sample_logs" / "routine_admin.log"
-    from parser import parse_file
-
     events = parse_file(str(sample))
     findings = run_rules(events, min_severity="high")
     assert findings == []
