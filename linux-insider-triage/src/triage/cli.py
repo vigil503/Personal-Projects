@@ -1,5 +1,8 @@
 import argparse
 from pathlib import Path
+from reporters.summary import render_json, render_text
+from rules import run_rules
+from .models import LogEvent, TriageSummary
 from .parser import parse_file
 
 
@@ -19,13 +22,25 @@ def build_parser() -> argparse.ArgumentParser:
         default=2026,
         help="Fallback year for traditional syslog timestamps without a year",
     )
+    parser.add_argument(
+        "--min-severity",
+        choices=["low", "medium", "high"],
+        default="low",
+        help="Minimum finding severity to report",
+    )
+    parser.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    total_events = 0
-    parsed_with_ts = 0
+    all_events: list[LogEvent] = []
+    files_processed = 0
 
     for log_path in args.logs:
         path = Path(log_path)
@@ -33,11 +48,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[WARN] File not found: {path}")
             continue
         events = parse_file(str(path), default_year=args.year)
-        total_events += len(events)
-        parsed_with_ts += sum(1 for e in events if e.timestamp is not None)
-        print(f"[OK] {path}: {len(events)} lines parsed")
+        all_events.extend(events)
+        files_processed += 1
 
-    print(f"Summary: {parsed_with_ts}/{total_events} events have parsed timestamps.")
+    findings = run_rules(all_events, min_severity=args.min_severity)
+    summary = TriageSummary(
+        files_processed=files_processed,
+        total_events=len(all_events),
+        parsed_with_ts=sum(1 for e in all_events if e.timestamp is not None),
+        findings=findings,
+    )
+
+    if args.format == "json":
+        print(render_json(summary))
+    else:
+        print(render_text(summary))
+
     return 0
 
 

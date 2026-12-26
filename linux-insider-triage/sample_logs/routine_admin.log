@@ -1,0 +1,2 @@
+2026-12-23T10:05:11-08:00 app-prod-01 sshd[1102]: Accepted publickey for admin from 10.24.1.5 port 49110 ssh2
+2026-12-23T10:06:00-08:00 app-prod-01 CRON[1150]: (root) CMD (/usr/lib/apt/apt.systemd.daily)

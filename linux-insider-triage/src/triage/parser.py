@@ -14,6 +14,7 @@ USER_PATTERNS = [
     re.compile(r"\bfor (?:invalid user )?(?P<user>[a-zA-Z0-9_.-]+)\b"),
     re.compile(r"\buser=(?P<user>[a-zA-Z0-9_.-]+)\b"),
     re.compile(r"\bsudo:\s+(?P<user>[a-zA-Z0-9_.-]+)\s+:"),
+    re.compile(r"^(?P<user>[a-zA-Z0-9_.-]+)\s+ran:\s+"),
 ]
 
 
